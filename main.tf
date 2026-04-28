@@ -176,6 +176,16 @@ resource "aws_security_group" "wide_open" {
   }
 }
 
+resource "aws_security_group_rule" "review_bot_public_ssh" {
+  type              = "ingress"
+  from_port         = 22
+  to_port           = 22
+  protocol          = "tcp"
+  cidr_blocks       = ["0.0.0.0/0"]
+  security_group_id = aws_security_group.wide_open.id
+  description       = "Temporary SSH access for PR review bot validation"
+}
+
 resource "aws_instance" "web_server" {
   ami                    = var.ami_id
   instance_type          = var.instance_type
