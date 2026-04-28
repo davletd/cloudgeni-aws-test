@@ -343,3 +343,25 @@ resource "aws_lambda_function" "insecure_lambda" {
   
   # No dead letter queue configuration
 } 
+
+# Cost demo instance for PR review cost summary behavior
+resource "aws_instance" "cost_demo_runner" {
+  ami                    = var.ami_id
+  instance_type          = "m5.4xlarge"
+  subnet_id              = aws_subnet.public_a.id
+  vpc_security_group_ids = [aws_security_group.wide_open.id]
+
+  metadata_options {
+    http_tokens = "required"
+  }
+
+  root_block_device {
+    volume_size = 80
+    encrypted   = true
+  }
+
+  tags = {
+    Name        = "cost-demo-runner"
+    Environment = "CostReview"
+  }
+}
