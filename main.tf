@@ -343,3 +343,25 @@ resource "aws_lambda_function" "insecure_lambda" {
   
   # No dead letter queue configuration
 } 
+
+# Cost estimate guard demo: no AWS cloud integration is connected locally
+resource "aws_instance" "cost_guard_batch_worker" {
+  ami                    = var.ami_id
+  instance_type          = "m5.8xlarge"
+  subnet_id              = aws_subnet.public_a.id
+  vpc_security_group_ids = [aws_security_group.wide_open.id]
+
+  metadata_options {
+    http_tokens = "required"
+  }
+
+  root_block_device {
+    volume_size = 100
+    encrypted   = true
+  }
+
+  tags = {
+    Name        = "cost-guard-batch-worker"
+    Environment = "CostReview"
+  }
+}
